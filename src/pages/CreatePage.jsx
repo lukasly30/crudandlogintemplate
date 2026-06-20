@@ -2,6 +2,7 @@ import axios from "axios";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { getToken } from "../lib/clientAuth";
 
 
 const CreatePage = () => {
@@ -10,6 +11,8 @@ const CreatePage = () => {
     const [quantity, setQuantity] = useState("");
     const [price, setPrice] = useState("");
     const [image, setImage] = useState("");
+    const [category, setCategory] = useState("Other");
+    const [description, setDescription] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
 
@@ -21,7 +24,8 @@ const CreatePage = () => {
         }
         try {
             setIsLoading(true);
-            const response = await axios.post("http://localhost:3000/api/products", {name: name, quantiy: quantity, price: price, image: image});
+            const token = getToken();
+            const response = await axios.post("http://localhost:3000/api/products", {name: name, quantity: quantity, price: price, image: image, category: category, description: description}, { headers: { Authorization: token ? `Bearer ${token}` : '' } });
             toast.success(`Save ${response.data.name} Successfully`);
             setIsLoading(false);
             navigate("/");
@@ -54,6 +58,21 @@ const CreatePage = () => {
                     <div>
                         <label className="text-gray-600 mb-2 block font-semibold">Image URL</label>
                         <input type="text" value={image} onChange={(e) => setImage(e.target.value)} className="w-full block border p-3 text-gray-600  rounded focus:outline-none focus:shadow-outline focus:border-blue-200 placeholder-gray-400" placeholder="Image URL" />
+                    </div>
+                    <div>
+                        <label className="text-gray-600 mb-2 block font-semibold">Category</label>
+                        <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full block border p-3 rounded">
+                            <option>Food</option>
+                            <option>Electronics</option>
+                            <option>Clothing</option>
+                            <option>Books</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className="text-gray-600 mb-2 block font-semibold">Description</label>
+                        <textarea value={description} onChange={(e) => setDescription(e.target.value)} className="w-full block border p-3 text-gray-600 rounded focus:outline-none" placeholder="Product description" />
                     </div>
                     <div>
                         { !isLoading &&  (<button className="block w-full mt-6 bg-blue-700 text-white rounded-sm px-4 py-2 font-bold hover:bg-blue-600 hover:cursor-pointer">Save</button>)}

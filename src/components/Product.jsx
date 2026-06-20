@@ -3,8 +3,9 @@ import axios from "axios";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
+import { getToken } from "../lib/clientAuth";
 
-const Product = ({ product, getProducts }) => {
+const Product = ({ product, getProducts, currentUser, isFavorited, onToggleFavorite }) => {
   const deleteProduct = async (id) => {
     const result = await Swal.fire({
       title: "Do you want to delete the product?",
@@ -14,7 +15,8 @@ const Product = ({ product, getProducts }) => {
 
     if (result.isConfirmed) {
       try {
-        await axios.delete(`http://localhost:3000/api/products/${id}`);
+        const token = getToken();
+        await axios.delete(`http://localhost:3000/api/products/${id}`, { headers: { Authorization: token ? `Bearer ${token}` : '' } });
         toast.success("Delete a Product Successfully");
         getProducts();
       } catch (error) {
@@ -31,19 +33,31 @@ const Product = ({ product, getProducts }) => {
         <div className="text-sm">Quantiy: {product.quantity}</div>
         <div className="text-sm">Price: ${product.price}</div>
 
-        <div className="mt-2 flex gap-4">
-          <Link
-            to={`/edit/${product._id}`}
-            className="inline-block w-full text-center shadow-md text-sm bg-gray-700 text-white rounded-sm px-4 py-1 font-bold hover:bg-gray-600 hover:cursor-pointer"
-          >
-            Edit
-          </Link>
-          <button
-            onClick={() => deleteProduct(product._id)}
-            className="inline-block w-full text-center shadow-md text-sm bg-red-700 text-white rounded-sm px-4 py-1 font-bold hover:bg-red-600 hover:cursor-pointer"
-          >
-            Delete
-          </button>
+        <div className="mt-2 flex gap-4 items-center">
+          {currentUser ? (
+            <button onClick={onToggleFavorite} className="text-xl" aria-label="favorite">
+              {isFavorited ? '★' : '☆'}
+            </button>
+          ) : null}
+
+          <div className="flex-1" />
+
+          {currentUser && product.owner === currentUser.id ? (
+            <>
+              <Link
+                to={`/edit/${product._id}`}
+                className="inline-block text-center shadow-md text-sm bg-gray-700 text-white rounded-sm px-4 py-1 font-bold hover:bg-gray-600 hover:cursor-pointer"
+              >
+                Edit
+              </Link>
+              <button
+                onClick={() => deleteProduct(product._id)}
+                className="inline-block text-center shadow-md text-sm bg-red-700 text-white rounded-sm px-4 py-1 font-bold hover:bg-red-600 hover:cursor-pointer"
+              >
+                Delete
+              </button>
+            </>
+          ) : null}
         </div>
       </div>
     </div>
